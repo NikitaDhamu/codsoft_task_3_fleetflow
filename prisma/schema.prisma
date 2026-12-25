@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Status {
+  CREATED
+  CONFIRMED
+  PICKED_UP
+  IN_TRANSIT
+  AT_WAREHOUSE
+  OUT_FOR_DELIVERY
+  DELIVERED
+  FAILED
+  RETURNED
+  CANCELLED
+}
+model Role {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name String @unique
+  users User[]
+}
+model User {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name String
+  email String @unique
+  passwordHash String
+  roleName String
+  role Role @relation(fields: [roleName], references: [name])
+  customer Customer?
+  driver Driver?
+  notifications Notification[]
+  logs AuditLog[]
+}
+model Customer {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId String @unique
+  phone String?
+  user User @relation(fields: [userId], references: [id])
+  shipments Shipment[]
+}
+model Driver {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId String @unique
+  license String @unique
+  licenseExpiry DateTime
+  status String @default("AVAILABLE")
+  lat Float?
+  lng Float?
+  locatedAt DateTime?
+  user User @relation(fields: [userId], references: [id])
+  shipments Shipment[]
+  routes Route[]
+}
+model Vehicle {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  registration String @unique
+  type String
+  capacityKg Int
+  status String @default("AVAILABLE")
+  mileage Int @default(0)
+  shipments Shipment[]
+  maintenance VehicleMaintenance[]
+  routes Route[]
+}
+model Shipment {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  trackingId String @unique
+  customerId String
+  driverId String?
+  vehicleId String?
+  pickup String
+  destination String
+  recipient String
+  weightKg Float
+  priority String @default("NORMAL")
+  status Status @default(CREATED)
+  eta DateTime?
+  customer Customer @relation(fields: [customerId], references: [id])
+  driver Driver? @relation(fields: [driverId], references: [id])
+  vehicle Vehicle? @relation(fields: [vehicleId], references: [id])
+  events ShipmentEvent[]
+  delivery Delivery?
+  inventory WarehouseInventory?
+  @@index([status])
+  @@index([driverId])
+}
+model ShipmentEvent {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  shipmentId String
+  status Status
+  note String?
+  shipment Shipment @relation(fields: [shipmentId], references: [id])
+}
+model Delivery {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  shipmentId String @unique
+  scheduledAt DateTime?
+  deliveredAt DateTime?
+  failureReason String?
+  shipment Shipment @relation(fields: [shipmentId], references: [id])
+  proof DeliveryProof?
+}
+model DeliveryProof {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deliveryId String @unique
+  photoUrl String?
+  signatureUrl String?
+  delivery Delivery @relation(fields: [deliveryId], references: [id])
+}
+model Route {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name String
+  driverId String?
+  vehicleId String?
+  distanceKm Float?
+  driver Driver? @relation(fields: [driverId], references: [id])
+  vehicle Vehicle? @relation(fields: [vehicleId], references: [id])
+  stops RouteStop[]
+}
+model RouteStop {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  routeId String
+  position Int
+  address String
+  route Route @relation(fields: [routeId], references: [id])
+  @@unique([routeId, position])
+}
+model Warehouse {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name String @unique
+  address String
+  capacity Int
+  status String @default("ACTIVE")
+  inventory WarehouseInventory[]
+}
+model WarehouseInventory {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  warehouseId String
+  shipmentId String @unique
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id])
+  shipment Shipment @relation(fields: [shipmentId], references: [id])
+}
+model Notification {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId String
+  message String
+  read Boolean @default(false)
+  user User @relation(fields: [userId], references: [id])
+}
+model VehicleMaintenance {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  vehicleId String
+  description String
+  dueDate DateTime
+  doneAt DateTime?
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+}
+model AuditLog {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId String
+  action String
+  user User @relation(fields: [userId], references: [id])
+}
