@@ -26,3 +26,5 @@ For Vercel, configure these environment variables for the Production environment
 - `NEXTAUTH_URL`: the public URL of the deployed app, such as `https://your-project.vercel.app`.
 
 Apply database migrations with `npx prisma migrate deploy` before serving production traffic. Then build and deploy the app. Do not seed production data. Never commit `.env` or paste database credentials into source files.
+
+Vercel production builds run the checked-in migrations before building the app. Preview builds skip database migrations.
