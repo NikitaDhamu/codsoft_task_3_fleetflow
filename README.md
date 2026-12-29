@@ -2,7 +2,7 @@
 
 FleetFlow brings shipment creation, driver and vehicle assignment, live location sharing, status updates, and customer tracking into one delivery operations workspace.
 
-**Live demo:** [https://fleetflow.vercel.app](https://fleetflow.vercel.app)
+**Live demo:** [https://fleetflow-murex.vercel.app](https://fleetflow-murex.vercel.app)
 
 ## Run locally
 
