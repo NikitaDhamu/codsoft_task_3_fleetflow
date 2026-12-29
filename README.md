@@ -2,6 +2,8 @@
 
 FleetFlow brings shipment creation, driver and vehicle assignment, live location sharing, status updates, and customer tracking into one delivery operations workspace.
 
+**Live demo:** [https://fleetflow.vercel.app](https://fleetflow.vercel.app)
+
 ## Run locally
 
 Requirements: Node.js 20+ and Docker, or a PostgreSQL database.
